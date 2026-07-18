@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>פותחים שבוע בדרום — דמו</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Suez+One&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2ECDD;
+    --paper-alt: #EAE2CC;
+    --ink: #1E2B27;
+    --ink-soft: #55625B;
+    --accent: #2F6E68;
+    --accent-dark: #1F4E4A;
+    --stamp: #B8862B;
+    --border: #D9CFB2;
+    --danger: #9B3B3B;
+    --ok-bg: #E1EEE6;
+    --ok-text: #1E5C3A;
+    --err-bg: #F6E4E1;
+    --err-text: #8A2323;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Assistant', 'Segoe UI', Arial, sans-serif;
+    direction: rtl;
+    line-height: 1.6;
+  }
+
+  .demo-banner {
+    background: var(--accent-dark);
+    color: #F2ECDD;
+    text-align: center;
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    letter-spacing: 0.02em;
+  }
+
+  /* --- מסתר / כותרת עליונה --- */
+  .masthead {
+    padding: 2.25rem 1.25rem 1.5rem;
+    text-align: center;
+    border-bottom: 3px solid var(--ink);
+    background:
+      repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(30,43,39,0.035) 38px, rgba(30,43,39,0.035) 39px);
+  }
+
+  .masthead .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    color: var(--stamp);
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+
+  .masthead h1 {
+    font-family: 'Suez One', serif;
+    font-size: clamp(1.8rem, 6vw, 2.6rem);
+    margin: 0 0 0.3rem;
+    color: var(--ink);
+  }
+
+  .masthead p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  /* --- ניווט טאבים (רק לדמו) --- */
+  .tab-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 0.9rem;
+    text-align: center;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+  }
+
+  .tab-btn.active {
+    color: var(--accent-dark);
+    border-bottom-color: var(--accent);
+  }
+
+  main { max-width: 720px; margin: 0 auto; padding: 1.75rem 1.1rem 4rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* --- כרטיס גיליון: עיצוב "כרטיס-כניסה" עם מספר חתום --- */
+  .issue-card {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+    margin-bottom: 1.1rem;
+    box-shadow: 0 1px 2px rgba(30,43,39,0.05);
+  }
+
+  .stamp {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2.5px dashed var(--stamp);
+    color: var(--stamp);
+    font-family: 'Suez One', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform: rotate(-6deg);
+    line-height: 1;
+  }
+  .stamp .num { font-size: 1.3rem; }
+  .stamp .lbl { font-size: 0.5rem; letter-spacing: 0.05em; margin-top: 2px; }
+
+  .issue-body { flex: 1; min-width: 0; }
+  .issue-body h2 {
+    font-family: 'Suez One', serif;
+    font-weight: 400;
+    font-size: 1.15rem;
+    margin: 0 0 0.15rem;
+  }
+  .issue-body time { display: block; font-size: 0.82rem; color: var(--ink-soft); margin-bottom: 0.7rem; }
+
+  .issue-body iframe {
+    width: 100%;
+    height: 320px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .fallback-link {
+    display: inline-block;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--accent-dark);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+  }
+
+  .empty-state { text-align: center; color: var(--ink-soft); padding: 3rem 1rem; }
+
+  /* --- אדמין --- */
+  .admin-section-title {
+    font-family: 'Suez One', serif;
+    font-size: 1.05rem;
+    margin: 2rem 0 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--ink);
+    display: inline-block;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem;
+    margin-bottom: 0.9rem;
+  }
+
+  label { display: block; font-size: 0.85rem; color: var(--ink-soft); margin: 0.9rem 0 0.3rem; font-weight: 600; }
+  label:first-of-type { margin-top: 0; }
+
+  input, textarea {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #FBF9F2;
+    color: var(--ink);
+  }
+  input:focus, textarea:focus, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; width: 100%; margin-top: 1.2rem; }
+  .btn-primary:active { background: var(--accent-dark); }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); flex: 1; }
+  .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); flex: 1; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .row-actions { display: flex; gap: 0.5rem; margin-top: 0.8rem; }
+
+  .status-msg {
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    display: none;
+  }
+  .status-msg.show { display: block; }
+  .status-msg.ok { background: var(--ok-bg); color: var(--ok-text); }
+  .status-msg.err { background: var(--err-bg); color: var(--err-text); }
+
+  .admin-item-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+  }
+  .admin-item-header .badge {
+    font-family: 'Suez One', serif;
+    color: var(--stamp);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 560px) {
+    .row-actions .btn { flex: initial; padding-inline: 1.4rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">🔎 דמו היתכנות — הנתונים כאן הם 10 הגיליונות האחרונים מהאתר הקיים, לצורך המחשה בלבד</div>
+
+<header class="masthead">
+  <div class="eyebrow">קרית גת · עדכון שבועי</div>
+  <h1>פותחים שבוע בדרום</h1>
+  <p>כל מה שחדש בקרית גת</p>
+</header>
+
+<nav class="tab-bar">
+  <button class="tab-btn active" data-view="public">אתר ציבורי</button>
+  <button class="tab-btn" data-view="admin">ניהול</button>
+</nav>
+
+<!-- ============ תצוגה ציבורית ============ -->
+<main class="view active" id="view-public">
+  <div id="publicList"></div>
+</main>
+
+<!-- ============ פאנל ניהול ============ -->
+<main class="view" id="view-admin">
+
+  <div class="card">
+    <label>חיבור למאגר (בדמו — לא נדרש חיבור אמיתי)</label>
+    <input type="password" id="tokenInput" placeholder="github_pat_... (רק בסביבת ייצור)">
+  </div>
+
+  <h2 class="admin-section-title">הוספת גיליון חדש</h2>
+  <form class="card" id="addForm">
+    <label for="title">כותרת</label>
+    <input type="text" id="title" placeholder="גיליון 697 | פותחים שבוע: 077-4014770" required>
+
+    <label for="date">תאריך</label>
+    <input type="date" id="date" required>
+
+    <label for="driveLink">קישור Google Drive</label>
+    <input type="text" id="driveLink" placeholder="הדביקו כאן קישור שיתוף של Drive" required>
+
+    <button type="submit" class="btn btn-primary" id="addBtn">שמירה ופרסום</button>
+    <div class="status-msg" id="addStatus"></div>
+  </form>
+
+  <h2 class="admin-section-title">גיליונות קיימים (10)</h2>
+  <div id="existingList"></div>
+
+</main>
+
+<script>
+// ---------- נתוני דמו: 10 הגיליונות האחרונים מהאתר הקיים ----------
+let ISSUES = [
+  { id: '1571', number: 696, title: 'גיליון 696 | פותחים שבוע: 077-4014770', date: '2026-07-17', driveId: '12QVUVmZq5OGi1f9vEzk0oEDwaOvbPgVA' },
+  { id: '1568', number: 695, title: 'גיליון 695 | פותחים שבוע: 077-4014770', date: '2026-07-09', driveId: '1NFXCdYK458Dpwqv0SJGV-VL78gB1YPqe' },
+  { id: '1566', number: 694, title: 'גיליון 694 | פותחים שבוע: 077-4014770', date: '2026-07-02', driveId: '1uNkdSiXgZ3FaCQ6OHhvHXJj3z5SAi853' },
+  { id: '1562', number: 693, title: 'גיליון 693 – פותחים שבוע קרית גת: 077-4014770', date: '2026-06-25', driveId: '1kRtICMXmd1T7GdUaE5e9qFzV1ZfFrARY' },
+  { id: '1559', number: 692, title: 'גיליון 692 | פותחים שבוע: 077-4014770', date: '2026-06-19', driveId: '1zEgs0Gp3sU0Jd55_hoSC2_7ndYt_XaT_' },
+  { id: '1557', number: 691, title: 'גיליון 691 | פותחים שבוע: 077-4014770', date: '2026-06-12', driveId: '1iBzeIZYMT56k-QlwzOIZddYV4ilnkys2' },
+  { id: '1554', number: 690, title: 'גיליון 690 | פותחים שבוע: 077-4014770', date: '2026-06-05', driveId: '1YVkojLo4g8F2Kz3bf14nLlFxoaIvcmGH' },
+  { id: '1552', number: 689, title: 'גיליון 689 | פותחים שבוע: 077-4014770', date: '2026-05-28', driveId: '1UslJe4bCBA-MmMkBCN425YNqVjiN_ggv' },
+  { id: '1549', number: 688, title: 'גיליון 688 | פותחים שבוע: 077-4014770', date: '2026-05-20', driveId: '1saQu-Loqcwhq0tZ7vRnZkcenwDndj2yv' },
+  { id: '1547', number: 687, title: 'גיליון 687 | פותחים שבוע: 077-4014770', date: '2026-05-15', driveId: '1RmTZKPGDnP0sxAJvwx2yvwnDNtb8gcp_' }
+];
+
+// ---------- ניווט טאבים ----------
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+});
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+function escapeAttr(str) {
+  return (str || '').replace(/"/g, '&quot;');
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('he-IL', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+function extractDriveId(input) {
+  const val = (input || '').trim();
+  let m = val.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = val.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  if (/^[a-zA-Z0-9_-]{15,}$/.test(val)) return val;
+  return null;
+}
+
+// ---------- רינדור תצוגה ציבורית ----------
+function renderPublic() {
+  const container = document.getElementById('publicList');
+  if (!ISSUES.length) {
+    container.innerHTML = '<p class="empty-state">אין עדיין גיליונות.</p>';
+    return;
+  }
+  const sorted = [...ISSUES].sort((a, b) => new Date(b.date) - new Date(a.date));
+  container.innerHTML = sorted.map(issue => `
+    <article class="issue-card">
+      <div class="stamp"><span class="num">${issue.number}</span><span class="lbl">גיליון</span></div>
+      <div class="issue-body">
+        <h2>${escapeHtml(issue.title)}</h2>
+        <time>${fmtDate(issue.date)}</time>
+        <iframe src="https://drive.google.com/file/d/${issue.driveId}/preview" loading="lazy"></iframe>
+        <a class="fallback-link" href="https://drive.google.com/file/d/${issue.driveId}/view" target="_blank">פתיחה ב-Drive בחלון נפרד</a>
+      </div>
+    </article>
+  `).join('');
+}
+
+// ---------- רינדור פאנל ניהול ----------
+function renderAdmin() {
+  const container = document.getElementById('existingList');
+  const sorted = [...ISSUES].sort((a, b) => new Date(b.date) - new Date(a.date));
+  container.innerHTML = sorted.map(issue => `
+    <div class="card" data-id="${issue.id}">
+      <div class="admin-item-header"><span class="badge">#${issue.number}</span></div>
+      <label>כותרת</label>
+      <input type="text" class="f-title" value="${escapeAttr(issue.title)}">
+      <label>תאריך</label>
+      <input type="date" class="f-date" value="${issue.date}">
+      <label>קישור Drive</label>
+      <input type="text" class="f-drive" value="https://drive.google.com/file/d/${issue.driveId}/view">
+      <div class="row-actions">
+        <button class="btn btn-outline btn-save">שמירת שינויים</button>
+        <button class="btn btn-danger btn-delete">מחיקה</button>
+      </div>
+      <div class="status-msg item-status"></div>
+    </div>
+  `).join('');
+
+  container.querySelectorAll('.card').forEach(item => {
+    const id = item.dataset.id;
+    item.querySelector('.btn-save').addEventListener('click', () => saveEdit(id, item));
+    item.querySelector('.btn-delete').addEventListener('click', () => deleteItem(id, item));
+  });
+}
+
+function showStatus(el, text, ok) {
+  el.textContent = text;
+  el.className = 'status-msg show ' + (ok ? 'ok' : 'err');
+}
+
+// ---------- פעולות אדמין (בדמו: משנות רק את הזיכרון בדפדפן) ----------
+document.getElementById('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('addBtn');
+  const statusEl = document.getElementById('addStatus');
+  btn.disabled = true;
+
+  try {
+    const title = document.getElementById('title').value.trim();
+    const date = document.getElementById('date').value;
+    const driveId = extractDriveId(document.getElementById('driveLink').value);
+    if (!driveId) throw new Error('לא הצלחתי לזהות מזהה קובץ מהקישור שהודבק');
+
+    const nextNumber = Math.max(...ISSUES.map(i => i.number)) + 1;
+    ISSUES.push({ id: Date.now().toString(), number: nextNumber, title, date, driveId });
+
+    showStatus(statusEl, 'הגיליון נוסף בהצלחה (בדמו זה נשמר רק בזיכרון הדפדפן)', true);
+    e.target.reset();
+    document.getElementById('date').valueAsDate = new Date();
+    renderAdmin();
+    renderPublic();
+  } catch (err) {
+    showStatus(statusEl, 'שגיאה: ' + err.message, false);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function saveEdit(id, item) {
+  const statusEl = item.querySelector('.item-status');
+  try {
+    const issue = ISSUES.find(i => i.id === id);
+    const driveId = extractDriveId(item.querySelector('.f-drive').value);
+    if (!driveId) throw new Error('קישור Drive לא תקין');
+    issue.title = item.querySelector('.f-title').value.trim();
+    issue.date = item.querySelector('.f-date').value;
+    issue.driveId = driveId;
+    showStatus(statusEl, 'נשמר בהצלחה', true);
+    renderPublic();
+  } catch (err) {
+    showStatus(statusEl, 'שגיאה: ' + err.message, false);
+  }
+}
+
+function deleteItem(id, item) {
+  if (!confirm('למחוק את הגיליון הזה מהדמו?')) return;
+  ISSUES = ISSUES.filter(i => i.id !== id);
+  item.remove();
+  renderPublic();
+}
+
+document.getElementById('date').valueAsDate = new Date();
+renderPublic();
+renderAdmin();
+</script>
+
+</body>
+</html>
